@@ -713,12 +713,14 @@ describe("Droid over ACP", () => {
         Stream.runCollect,
       );
       const messages = new Map<string, string>();
+      const phases = new Map<string, unknown>();
       for (const event of events) {
         if (event.type === "turn_item.updated" && event.turnItem.type === "assistant_message") {
           messages.set(event.turnItem.id, event.turnItem.text);
+          phases.set(event.turnItem.id, event.turnItem.phase);
         }
       }
-      // The timeline folds all but a turn's last message, so a split answer would be hidden.
+      // A run's result is its last message, so a split answer would not reach whoever asked.
       assert.deepEqual(
         [...messages.values()],
         [
@@ -726,6 +728,8 @@ describe("Droid over ACP", () => {
           "My read: keep the design.\n\nThe demo server shut down.\n\nNothing else is running.",
         ],
       );
+      // The note before the tool call stays open until the answer starts; it is not an answer.
+      assert.deepEqual([...phases.values()], [undefined, undefined]);
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
   // Droid 1.20.0: out of Standard usage, it moves the session to another model and says so

@@ -586,8 +586,8 @@ export interface AcpAdapterV2Flavor {
   ) => string | undefined;
   /**
    * The agent may follow its answer with another message in the same turn and nothing between
-   * (Droid, when a background job ends). The timeline keeps only a turn's last message out of
-   * its fold, so such messages continue the one before them instead of hiding it.
+   * (Droid, when a background job ends). A run's result is its last message, so such messages
+   * continue the one before them instead of replacing the answer as the result.
    */
   readonly joinsBackToBackAssistantMessages?: boolean;
   /**
@@ -1947,6 +1947,8 @@ interface ActiveTextSegment {
   // Text changed since the last emission; a delayed flush is scheduled.
   dirty: boolean;
   finalAnswer?: boolean;
+  // Stayed open through a tool call and has no text since: a note before the tool.
+  precedesTool?: boolean;
 }
 
 interface ActiveTextStream {
@@ -4129,7 +4131,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           if (segment.sourceMessageId !== null) {
             stream.closedNamedSegments.set(segment.sourceMessageId, segment);
           }
-          if (kind === "assistant") {
+          if (kind === "assistant" && segment.precedesTool !== true) {
             const closing = context.closingAssistantSegments;
             const reopened = closing.findIndex(
               (closed) => closed.nativeItemId === segment.nativeItemId,
@@ -4170,6 +4172,9 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           }
           yield* closeTextStream(context, "user");
           context.closingAssistantSegments.length = 0;
+          // A named message stays open here and closes only when the next one starts.
+          const open = context.assistant.current;
+          if (open !== null) open.precedesTool = true;
         });
 
         const openTextSegment = Effect.fnUntraced(function* (
@@ -4265,6 +4270,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             segment.sourceMessageId = sourceMessageId;
           }
           segment.text += text;
+          segment.precedesTool = false;
           yield* publishTextSegment(context, kind);
         });
 
@@ -4283,6 +4289,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             segment = yield* openTextSegment(context, kind, messageId);
           }
           segment.text = text;
+          segment.precedesTool = false;
           yield* publishTextSegment(context, kind);
         });
 
