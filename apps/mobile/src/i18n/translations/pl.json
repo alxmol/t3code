@@ -4872,6 +4872,7 @@
   "df86826bcb3eb1c3": "Wznów teraz",
   "f89ef34bbf5911ee": "Wznów przy resecie",
   "51a1a709a4972f7e": "Uśpij do resetu",
+  "4aa079c01caa4cc3": "Kontynuuj na {name} (pozostało {percent}%)",
   "e2dd1df33d37f171": "Osiągnięto limit użycia ChatGPT",
   "015b7a8efd63a101": "Wybrany projekt jest niedostępny. Połącz się ponownie i spróbuj ponownie.",
   "3a0eca38b1656950": "Serwer nie zgłosił, czy ten projekt znajduje się w katalogu głównym repozytorium, więc tego worktree nie można bezpiecznie użyć ponownie. Zaktualizuj serwer lub wybierz inną gałąź.",
