@@ -87,6 +87,9 @@ command -v vp >/dev/null 2>&1 || die "vp is not installed; run the repository's 
 vp i --frozen-lockfile
 vp run check:changed "$TARGET" ||
   die "the fork's changes fail checks against upstream $upstream; nothing was pushed"
+# A catalog upstream adds lacks the fork's own strings, and check:changed does not compare them.
+vp run i18n:check ||
+  die "a locale catalog lacks one of the fork's strings (listed above); nothing was pushed"
 
 if [ "$push" -eq 1 ]; then
   git push origin upstream/main:refs/heads/main
