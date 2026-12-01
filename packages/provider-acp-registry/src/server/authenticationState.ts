@@ -25,13 +25,20 @@ const hash = Effect.fn("AcpRegistryAuthenticationState.hash")(function* (value: 
 });
 
 // An agent keeps its sign-in under these, so an instance that overrides one holds its own account.
-export const ACP_PROFILE_DIRECTORY_VARIABLES = [
+const ACP_PROFILE_DIRECTORY_VARIABLES = [
   "HOME",
   "XDG_CONFIG_HOME",
   "XDG_DATA_HOME",
   "XDG_STATE_HOME",
   "APPDATA",
   "LOCALAPPDATA",
+] as const;
+
+// Devin on Windows keeps its sign-in under the user profile folder. Listed apart because the
+// values of the list above are part of every saved sign-in binding.
+export const ACP_INSTANCE_PROFILE_VARIABLES = [
+  ...ACP_PROFILE_DIRECTORY_VARIABLES,
+  "USERPROFILE",
 ] as const;
 
 export const makeAcpRegistryAuthenticationState = Effect.fn("makeAcpRegistryAuthenticationState")(

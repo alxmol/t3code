@@ -23,7 +23,7 @@ import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
 import * as ProviderAuthFlow from "@t3tools/provider-core/server/providerAuthFlow";
 import { normalizeAcpRegistryAuthMethods, normalizeAcpRegistryWebUrl } from "./probe.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
-import { ACP_PROFILE_DIRECTORY_VARIABLES } from "./authenticationState.ts";
+import { ACP_INSTANCE_PROFILE_VARIABLES } from "./authenticationState.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
 import * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 
@@ -87,7 +87,7 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
   );
   const agentKey =
     options.settings.source === "local" ? `local:${options.instanceId}` : options.settings.agentId;
-  const profile = ACP_PROFILE_DIRECTORY_VARIABLES.flatMap((name) => {
+  const profile = ACP_INSTANCE_PROFILE_VARIABLES.flatMap((name) => {
     const value = options.environment[name];
     return value ? [`${name}=${value}`] : [];
   });

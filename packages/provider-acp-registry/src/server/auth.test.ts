@@ -254,6 +254,12 @@ it.effect("keeps credentials separate for instances with their own profile direc
     const second = yield* key({ HOME: "/home/me", XDG_DATA_HOME: "/accounts/2" });
     assert.notStrictEqual(second, shared);
     assert.notStrictEqual(yield* key({ HOME: "/home/me", XDG_DATA_HOME: "/accounts/3" }), second);
+    const windows = yield* key({ HOME: "/home/me", USERPROFILE: "C:\\accounts\\2" });
+    assert.notStrictEqual(windows, shared);
+    assert.notStrictEqual(
+      yield* key({ HOME: "/home/me", USERPROFILE: "C:\\accounts\\3" }),
+      windows,
+    );
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 it.effect(
