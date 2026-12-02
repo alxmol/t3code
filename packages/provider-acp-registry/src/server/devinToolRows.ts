@@ -47,6 +47,8 @@ export function makeDevinToolRows() {
   const heldSubagentCalls = new Map<string, HeldSubagentCall>();
   const shownAsSubagent = new Map<string, true>();
   const reportedAgents = new Map<string, true>();
+  const callOfAgent = new Map<string, string>();
+  const endedAsSubagent = new Map<string, true>();
 
   const claimSubagentCall = (started: Record<string, unknown>): void => {
     if (typeof started.agentId !== "string" || reportedAgents.has(started.agentId)) return;
@@ -58,6 +60,7 @@ export function makeDevinToolRows() {
     if (call === undefined) return;
     heldSubagentCalls.delete(call[0]);
     remember(shownAsSubagent, call[0], true);
+    remember(callOfAgent, started.agentId, call[0]);
   };
 
   return {
@@ -94,6 +97,12 @@ export function makeDevinToolRows() {
         claimSubagentCall(started);
         return [notification];
       }
+      const endedAgent = record(meta?.["cognition.ai/subagent_completed"])?.agentId;
+      const endedCall = typeof endedAgent === "string" ? callOfAgent.get(endedAgent) : undefined;
+      if (typeof endedAgent === "string" && endedCall !== undefined) {
+        callOfAgent.delete(endedAgent);
+        remember(endedAsSubagent, endedCall, true);
+      }
       const toolCallId = update.toolCallId;
       const knownTitle = titles.get(toolCallId);
       if (typeof update.title === "string" && update.title.length > 0) {
@@ -110,7 +119,9 @@ export function makeDevinToolRows() {
       if (toolName === "run_subagent") {
         if (shownAsSubagent.has(toolCallId)) {
           if (ended) shownAsSubagent.delete(toolCallId);
-          return update.status === "failed" ? [titled] : [];
+          // The sub-agent that reported its own end already shows the failure.
+          const shown = endedAsSubagent.delete(toolCallId);
+          return update.status === "failed" && !shown ? [titled] : [];
         }
         // Held until Devin reports the sub-agent, so a call that never starts one still shows.
         const held = heldSubagentCalls.get(toolCallId);

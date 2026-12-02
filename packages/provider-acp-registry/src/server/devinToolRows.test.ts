@@ -157,4 +157,23 @@ describe("makeDevinToolRows", () => {
       titled(callEnded("failed"), title),
     ]);
   });
+
+  // Recorded from Devin 3000.16: the Explore profile's model had no provider.
+  it("shows a sub-agent that failed once, as the failed sub-agent", () => {
+    const rows = makeDevinToolRows();
+    const failed = notify({
+      sessionUpdate: "tool_call_update",
+      toolCallId: "05f2399a",
+      status: "failed",
+      _meta: {
+        "cognition.ai/subagent_completed": {
+          agentId: "05f2399a",
+          success: false,
+          summary: "[Error] Permission denied: no API providers are available",
+        },
+      },
+    });
+    const shown = [call, callRunning, started, failed, callEnded("failed")].flatMap(rows.project);
+    expect(shown).toEqual([started, failed]);
+  });
 });
