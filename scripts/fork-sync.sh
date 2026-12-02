@@ -90,6 +90,12 @@ vp run check:changed "$TARGET" ||
 # A catalog upstream adds lacks the fork's own strings, and check:changed does not compare them.
 vp run i18n:check ||
   die "a locale catalog lacks one of the fork's strings (listed above); nothing was pushed"
+# The catalog tool skips a message it cannot extract with a warning only, and the check then
+# passes without it: the fork's own string must be in both source catalogs.
+for app in web mobile; do
+  grep -q '"Continue on ", \["name"\]' "apps/$app/src/i18n/translations/en.json" ||
+    die "apps/$app's catalog lacks the fork's \"Continue on {name}\" string; nothing was pushed"
+done
 
 if [ "$push" -eq 1 ]; then
   git push origin upstream/main:refs/heads/main
