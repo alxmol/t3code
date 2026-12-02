@@ -27,9 +27,6 @@ export const LinuxLibc = Context.Reference<"gnu" | "musl">(
   "@t3tools/shared/HostProcess/LinuxLibc",
   {
     defaultValue: () => {
-      // Only Linux has a libc to tell apart. Elsewhere the report is wasted work, and on Windows
-      // it walks the native stack through dbghelp, which can crash the packaged desktop engine.
-      if (process.platform !== "linux") return "gnu";
       try {
         const report = process.report?.getReport() as
           | { header?: { glibcVersionRuntime?: unknown } }
