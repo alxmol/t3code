@@ -200,6 +200,8 @@ const openDroidTurn = Effect.fn("DroidAcpAdapterV2Test.openDroidTurn")(function*
   readonly autonomyLevel?: string;
   /** The model the thread selects; Droid's session offers no model option unless a test sends one. */
   readonly model?: string;
+  /** Config options Droid's new session reports, beside its modes. */
+  readonly sessionConfigOptions?: ReadonlyArray<unknown>;
   readonly entries: ReadonlyArray<unknown>;
   readonly replayGate?: ReturnType<typeof makeProviderReplayGate>;
   readonly onContinuationOffered?: Effect.Effect<void>;
@@ -223,6 +225,9 @@ const openDroidTurn = Effect.fn("DroidAcpAdapterV2Test.openDroidTurn")(function*
           sessionId: "droid-session",
           modes: DROID_MODES,
           ...(input.autonomyLevel === undefined ? {} : autonomyLevel("auto-high")),
+          ...(input.sessionConfigOptions === undefined
+            ? {}
+            : { configOptions: input.sessionConfigOptions }),
         }),
         ...input.entries,
         { type: "runtime_exit", status: "success" },
@@ -786,6 +791,58 @@ describe("Droid over ACP", () => {
         noticeItems.map((item) => item.level),
         ["warning", "info"],
       );
+    }).pipe(Effect.provide(layerTest), Effect.scoped),
+  );
+  // The session opens on the model Droid stored; the thread's model is then set by T3, which
+  // is the model a later change by Droid is told apart from.
+  it.live("names the model T3 set as the one Droid moved the session away from", () =>
+    Effect.gen(function* () {
+      const modelOption = (currentValue: string) => ({
+        id: "model",
+        name: "Model",
+        category: "model",
+        type: "select",
+        currentValue,
+        options: [
+          { value: "gpt-6.2-astra", name: "GPT-6.2 Astra" },
+          { value: "kimi-k3.1-pro", name: "Kimi K3.1 Pro" },
+        ],
+      });
+      const reported = (currentValue: string) =>
+        update({
+          sessionUpdate: "config_option_update",
+          configOptions: [modelOption(currentValue)],
+        });
+      const { runtime } = yield* openDroidTurn({
+        scenario: "own-model-change-after-set",
+        interactionMode: "default",
+        model: "gpt-6.2-astra",
+        sessionConfigOptions: [modelOption("kimi-k3.1-pro")],
+        entries: [
+          reported("kimi-k3.1-pro"),
+          expectRequest("session/set_config_option", {
+            sessionId: "droid-session",
+            configId: "model",
+            value: "gpt-6.2-astra",
+          }),
+          respond("session/set_config_option", { configOptions: [modelOption("gpt-6.2-astra")] }),
+          expectRequest("session/prompt"),
+          reported("kimi-k3.1-pro"),
+          respond("session/prompt", { stopReason: "end_turn" }),
+        ],
+      });
+      const events = yield* runtime.events.pipe(
+        Stream.takeUntil((event) => event.type === "turn.terminal"),
+        Stream.runCollect,
+      );
+      const notices = events.flatMap((event) =>
+        event.type === "turn_item.updated" && event.turnItem.type === "system_notice"
+          ? [event.turnItem.message]
+          : [],
+      );
+      assert.equal(notices.length, 1);
+      assert.include(notices[0], "Droid switched this session to Kimi K3.1 Pro");
+      assert.include(notices[0], "It was on GPT-6.2 Astra.");
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
   it.live("fails a rate-limited turn as a usage limit", () =>
