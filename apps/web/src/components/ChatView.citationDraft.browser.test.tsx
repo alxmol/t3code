@@ -70,12 +70,15 @@ it("an unsaved citation comment survives leaving the thread and coming back", as
     router: false,
   });
   // Before the shell lists the next thread, its route remounts the view.
-  await vi.waitFor(() =>
-    expect(
-      appAtomRegistry.get(
-        environmentThreadShells.quietThreadShellAtom(scopeThreadRef(ENVIRONMENT_ID, empty.id)),
-      ),
-    ).not.toBeNull(),
+  // The default second is too short when unit tests run beside the browser (fork-sync's checks).
+  await vi.waitFor(
+    () =>
+      expect(
+        appAtomRegistry.get(
+          environmentThreadShells.quietThreadShellAtom(scopeThreadRef(ENVIRONMENT_ID, empty.id)),
+        ),
+      ).not.toBeNull(),
+    { timeout: 15_000 },
   );
   const comment = page.getByLabelText("Comment on selected text");
   await userEvent.click(page.getByRole("button", { name: "Add comment to citation" }));
