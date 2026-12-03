@@ -6009,6 +6009,7 @@
   "8f4c4946ba647529": ["Hochladen von '", ["name"], "' fehlgeschlagen (", ["status"], ")."],
   "6d25f6996ff2f18f": ["Hochladen von '", ["name"], "' fehlgeschlagen."],
   "35325225704f953e": "Fehlgeschlagenen Anhang erneut versuchen oder entfernen",
+  "730db67b8fa5c1ac": [["label"], " · nicht verfügbar"],
   "79da500ca91c35a5": ["Entferne Kontextelemente, bis es höchstens ", ["max"], " sind."],
   "01a507dd2f1371f2": "Dieser Entwurf hat zu viel Kontext zum Senden. Entferne einige Kontextelemente und versuch es erneut.",
   "b62a86a779ee0f28": "Diese Kontextauswahl ist zu groß zum Kopieren. Wähle weniger Elemente aus.",
@@ -11489,6 +11490,7 @@
   "d78f456d2f703d4b": ["Wird am ", ["date"], " fortgesetzt."],
   "d9bd02973d2041d5": ["Wurde am ", ["date"], " zurückgesetzt."],
   "08dda9f2f412fd4b": ["Wird am ", ["date"], " zurückgesetzt."],
+  "a551b6dd19cb3070": ["Auf ", ["name"], " fortsetzen (noch ", ["percent"], " %)"],
   "c91d9833437dbf90": "Der Zeitpunkt der Zurücksetzung ist vorbei. Versuche den Thread manuell erneut.",
   "830ed4961b01d18e": "Wiederherstellung nach Limit konnte nicht geändert werden.",
   "50a3c440d5b8a97c": "Anfrage für Admin kopieren",
@@ -12854,6 +12856,5 @@
   "0ee67c40e79362f8": "Arbeitsordner fehlt",
   "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
-  "6837963e9a802a65": "Aktueller Ordner",
-  "a551b6dd19cb3070": ["Auf ", ["name"], " fortsetzen (noch ", ["percent"], " %)"]
+  "6837963e9a802a65": "Aktueller Ordner"
 }

@@ -5983,6 +5983,7 @@
   "8f4c4946ba647529": ["Échec de l’envoi de « ", ["name"], " » (", ["status"], ")."],
   "6d25f6996ff2f18f": ["Échec de l’envoi de « ", ["name"], " »."],
   "35325225704f953e": "Réessayez ou supprimez la pièce jointe en échec",
+  "730db67b8fa5c1ac": [["label"], " · indisponible"],
   "79da500ca91c35a5": [
     "Retirez des éléments de contexte pour n’en garder que ",
     ["max"],
@@ -11496,6 +11497,7 @@
   "d78f456d2f703d4b": ["Reprise le ", ["date"], "."],
   "d9bd02973d2041d5": ["Réinitialisé le ", ["date"], "."],
   "08dda9f2f412fd4b": ["Réinitialisation le ", ["date"], "."],
+  "a551b6dd19cb3070": ["Continuer sur ", ["name"], " (", ["percent"], " % restants)"],
   "c91d9833437dbf90": "L’heure de réinitialisation est passée. Relancez le fil manuellement.",
   "830ed4961b01d18e": "Impossible de modifier la récupération après limite.",
   "50a3c440d5b8a97c": "Copier la demande pour l’administrateur",
@@ -12862,6 +12864,5 @@
   "0ee67c40e79362f8": "Dossier de travail introuvable",
   "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
-  "6837963e9a802a65": "Dossier actuel",
-  "a551b6dd19cb3070": ["Continuer sur ", ["name"], " (", ["percent"], " % restants)"]
+  "6837963e9a802a65": "Dossier actuel"
 }
