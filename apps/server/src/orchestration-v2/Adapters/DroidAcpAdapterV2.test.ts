@@ -737,6 +737,52 @@ describe("Droid over ACP", () => {
       assert.deepEqual([...phases.values()], [undefined, undefined]);
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
+  // A short answer does not look like more than the note, so only the tool call between them
+  // tells the two apart.
+  it.live("folds a note written before a tool call away, also before a short answer", () =>
+    Effect.gen(function* () {
+      const chunk = (messageId: string, text: string) =>
+        update({
+          sessionUpdate: "agent_message_chunk",
+          messageId,
+          content: { type: "text", text },
+        });
+      const { runtime } = yield* openDroidTurn({
+        scenario: "note-before-short-answer",
+        interactionMode: "default",
+        entries: [
+          expectRequest("session/prompt"),
+          chunk("progress", "Now I'll run the tests."),
+          update({
+            sessionUpdate: "tool_call",
+            toolCallId: "call_test",
+            name: "Execute",
+            kind: "execute",
+            status: "completed",
+          }),
+          chunk("answer", "All tests pass."),
+          respond("session/prompt", { stopReason: "end_turn" }),
+        ],
+      });
+      const events = yield* runtime.events.pipe(
+        Stream.takeUntil((event) => event.type === "turn.terminal"),
+        Stream.runCollect,
+      );
+      const phases = new Map<string, unknown>();
+      for (const event of events) {
+        if (event.type === "turn_item.updated" && event.turnItem.type === "assistant_message") {
+          phases.set(event.turnItem.text, event.turnItem.phase);
+        }
+      }
+      assert.deepEqual(
+        [...phases],
+        [
+          ["Now I'll run the tests.", undefined],
+          ["All tests pass.", undefined],
+        ],
+      );
+    }).pipe(Effect.provide(layerTest), Effect.scoped),
+  );
   // Droid 1.20.0: out of Standard usage, it moves the session to another model and says so
   // only in its own app; over ACP the change arrives as a `config_option_update`.
   it.live("says in the thread when Droid moves the session to another model", () =>
