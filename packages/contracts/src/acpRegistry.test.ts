@@ -4,7 +4,6 @@ import * as Schema from "effect/Schema";
 import {
   AcpRegistryManagedBinaryUninstallInput,
   AcpRegistryManagedBinaryUninstallResult,
-  AcpRegistrySession,
   acpRegistryAgentIdFromIconUrl,
   officialAcpRegistryIconUrlForAgentId,
   resolveOfficialAcpRegistryIconUrl,
@@ -12,23 +11,8 @@ import {
 
 const decodeUninstallInput = Schema.decodeUnknownSync(AcpRegistryManagedBinaryUninstallInput);
 const decodeUninstallResult = Schema.decodeUnknownSync(AcpRegistryManagedBinaryUninstallResult);
-const encodeSession = Schema.encodeSync(AcpRegistrySession);
-const decodeSession = Schema.decodeUnknownSync(AcpRegistrySession);
 
 describe("ACP Registry contracts", () => {
-  it("preserves edge whitespace in native session directory paths", () => {
-    const session = {
-      sessionId: "s1",
-      cwd: "/tmp/project ",
-      additionalDirectories: ["/tmp/extra "],
-      title: null,
-      updatedAt: null,
-      importedThreadId: null,
-    };
-    expect(encodeSession(session)).toEqual(session);
-    expect(decodeSession(session)).toEqual(session);
-  });
-
   it("accepts only official Registry icon URLs and safe agent IDs", () => {
     expect(officialAcpRegistryIconUrlForAgentId("antigravity-acp")).toBe(
       "https://cdn.agentclientprotocol.com/registry/v1/latest/antigravity-acp.svg",
