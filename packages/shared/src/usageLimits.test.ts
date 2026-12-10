@@ -872,12 +872,7 @@ describe("pools", () => {
 
   it("ties an ACP Registry agent's usage link to that agent's pool, not to every registry pool", () => {
     const registry = ProviderDriverKind.make("acpRegistry");
-    const agent = (
-      id: string,
-      agentId: string,
-      label: string,
-      windows: readonly [] | [typeof weekly],
-    ) =>
+    const agent = (id: string, agentId: string, label: string, hasLimits: boolean) =>
       provider({
         driver: registry,
         instanceId: ProviderInstanceId.make(id),
@@ -886,7 +881,7 @@ describe("pools", () => {
         auth: { status: "authenticated", email: "a@example.com" },
         usageLimits: {
           checkedAt,
-          windows,
+          windows: hasLimits ? [{ ...weekly, usedPercent: 10 }] : [],
           externalUsage: { label, url: `https://example.com/${agentId}/usage` },
         },
       });
@@ -897,8 +892,8 @@ describe("pools", () => {
           ...laptop,
           serverConfig: {
             providers: [
-              agent("devin-1", "devin", "Devin usage", [weekly]),
-              agent("droid", "factory-droid", "Droid usage", []),
+              agent("devin-1", "devin", "Devin usage", true),
+              agent("droid", "factory-droid", "Droid usage", false),
             ],
           },
         },
