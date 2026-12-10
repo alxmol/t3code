@@ -14,6 +14,7 @@ import {
   collectProviderUsageLimits,
   sameUsageLimitCommandCoverage,
   withUsageLimitsCommands,
+  collectExternalUsageLinks,
   collectHttpQuotaSources,
   collectLimitAccounts,
   collectLimitPools,
@@ -21,6 +22,7 @@ import {
   exhaustedUsageWindow,
   paceOf,
   paceRemainingPercent,
+  usageLimitDisplayPercent,
   resolveNewThreadModelSelection,
   unshownFailedHubAccounts,
   usageLimitContinuation,
@@ -315,6 +317,13 @@ describe("continuing a usage-limited thread on another account", () => {
 });
 
 describe("pace", () => {
+  it("shows consumed quota and elapsed pace when used display is selected", () => {
+    expect(usageLimitDisplayPercent(80, false)).toBe(80);
+    expect(usageLimitDisplayPercent(80, true)).toBe(20);
+    expect(usageLimitDisplayPercent(40, true)).toBe(60);
+    expect(usageLimitDisplayPercent(100, true)).toBe(0);
+    expect(usageLimitDisplayPercent(0, true)).toBe(100);
+  });
   it("places the clock three fifths through a five-hour window with two hours left", () => {
     expect(elapsedShare(window, now)).toBeCloseTo(0.6);
     expect(paceRemainingPercent(window, now)).toBe(40);
@@ -859,6 +868,50 @@ describe("pools", () => {
         restoresPercent,
       ]),
     ).toContainEqual(["pro@example.com", 95]);
+  });
+
+  it("ties an ACP Registry agent's usage link to that agent's pool, not to every registry pool", () => {
+    const registry = ProviderDriverKind.make("acpRegistry");
+    const agent = (
+      id: string,
+      agentId: string,
+      label: string,
+      windows: readonly [] | [typeof weekly],
+    ) =>
+      provider({
+        driver: registry,
+        instanceId: ProviderInstanceId.make(id),
+        displayName: id,
+        iconUrl: `https://cdn.agentclientprotocol.com/registry/v1/latest/${agentId}.svg`,
+        auth: { status: "authenticated", email: "a@example.com" },
+        usageLimits: {
+          checkedAt,
+          windows,
+          externalUsage: { label, url: `https://example.com/${agentId}/usage` },
+        },
+      });
+    const presentations = new Map([
+      [
+        EnvironmentId.make("env-a"),
+        {
+          ...laptop,
+          serverConfig: {
+            providers: [
+              agent("devin-1", "devin", "Devin usage", [weekly]),
+              agent("droid", "factory-droid", "Droid usage", []),
+            ],
+          },
+        },
+      ],
+    ]);
+    const devinPool = collectLimitPools(collectLimitAccounts(presentations), now).find(
+      (pool) => pool.label === "Devin",
+    );
+    const links = collectExternalUsageLinks(presentations);
+    expect(links.map((link) => link.label).sort()).toEqual(["Devin usage", "Droid usage"]);
+    expect(links.filter((link) => link.group === devinPool?.key).map((link) => link.label)).toEqual(
+      ["Devin usage"],
+    );
   });
 
   it("pools ACP Registry accounts per agent, named and drawn as the agent", () => {
