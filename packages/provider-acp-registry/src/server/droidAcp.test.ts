@@ -288,16 +288,16 @@ describe("Droid tool rows", () => {
       toolCallId,
       title: `${server}: ${tool}`,
       kind: "other",
-      name: `${server}___${tool}`,
+      name: `${server}__${tool}`,
       status: "pending",
       rawInput: { libraryName: "vitest" },
-      _meta: { factory: { source: "mcp", server, tool } },
+      _meta: { factory: { server, tool } },
     });
     expect(
       extractMcpToolCallIdentity(
         project(
           call("toolu_mcp", "context7", "resolve-library-id"),
-          completed("toolu_mcp", "context7___resolve-library-id", "Available Libraries"),
+          completed("toolu_mcp", "context7__resolve-library-id", "Available Libraries"),
         ),
       ),
     ).toEqual({ server: "context7", tool: "resolve-library-id" });

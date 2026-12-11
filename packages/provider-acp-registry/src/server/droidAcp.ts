@@ -278,11 +278,7 @@ export function normalizeDroidToolCall(tool: AcpToolCallState): AcpToolCallState
   const data = tool.data;
   const meta = record(data.meta);
   const factory = record(meta?.factory);
-  if (
-    factory?.source === "mcp" &&
-    typeof factory.server === "string" &&
-    typeof factory.tool === "string"
-  ) {
+  if (typeof factory?.server === "string" && typeof factory.tool === "string") {
     return meta?.serverId === factory.server && meta.toolName === factory.tool
       ? tool
       : {
