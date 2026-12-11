@@ -256,8 +256,17 @@ const openDroidTurn = Effect.fn("DroidAcpAdapterV2Test.openDroidTurn")(function*
       ...(input.replayGate === undefined ? {} : { replayGate: input.replayGate }),
     }),
   }).pipe(
-    Effect.provide(
-      Layer.mock(AcpRegistryCatalog)({ resolve: () => Effect.die("runtime is injected") }),
+    Effect.provideService(
+      AcpRegistryCatalog,
+      AcpRegistryCatalog.of({
+        search: () => Effect.die("runtime is injected"),
+        prepare: () => Effect.die("runtime is injected"),
+        refreshIndex: () => Effect.die("runtime is injected"),
+        invalidateIndex: () => Effect.die("runtime is injected"),
+        inspect: () => Effect.die("runtime is injected"),
+        uninstallManagedBinary: () => Effect.die("runtime is injected"),
+        resolve: () => Effect.die("runtime is injected"),
+      }),
     ),
   );
   const threadId = ThreadId.make(`droid-${input.scenario}-thread`);
