@@ -920,6 +920,8 @@ it.effect("answers 2026-07-28 discovery and keeps 2025-06-18 as the initialize f
         ),
       });
       expect(initializeResponse.status).toBe(200);
+      // Codex on Windows cannot read a fixed-length reply (openai/codex#67555).
+      expect(initializeResponse.headers["content-length"]).toBeUndefined();
       const initialized = (yield* initializeResponse.json) as {
         result: { protocolVersion: string };
       };

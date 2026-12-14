@@ -18,7 +18,13 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import type * as Types from "effect/Types";
 import { AiError, McpProtocol, McpSchema, McpServer, Tool, Toolkit } from "effect/ai";
-import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import {
+  HttpBody,
+  HttpEffect,
+  HttpRouter,
+  HttpServerRequest,
+  HttpServerResponse,
+} from "effect/http";
 import {
   AuthSessionId,
   DeviceToolError,
@@ -200,6 +206,23 @@ const normalizeMcpHttpResponse = (
     ? HttpServerResponse.setStatus(response, 202)
     : response;
 };
+
+/**
+ * Codex on Windows cannot read a fixed-length reply from a local MCP server ("error decoding
+ * response body", openai/codex#67555), so replies go out chunked, which every client reads.
+ * Registered per request, so it runs after compression has used the length.
+ */
+const sendChunked = HttpEffect.appendPreResponseHandler((_request, response) => {
+  const body = response.body;
+  return Effect.succeed(
+    body._tag === "Uint8Array" && body.contentLength > 0
+      ? HttpServerResponse.setBody(
+          response,
+          HttpBody.stream(Stream.succeed(body.body), body.contentType),
+        )
+      : response,
+  );
+});
 
 // The first protocol is the fallback for clients that offer an unknown version.
 const mcpProtocols = [McpProtocol.v2025_06_18, McpProtocol.v2026_07_28] as const;
@@ -449,6 +472,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
   // Untraced: a span here would wrap the tool call; the HTTP server span already covers it.
   return Effect.fnUntraced(function* (httpEffect) {
     const request = yield* HttpServerRequest.HttpServerRequest;
+    yield* sendChunked;
     // The transport allows no browser Origin; refuse it before credentials, as the MCP spec requires.
     if (request.headers.origin !== undefined) return HttpServerResponse.empty({ status: 403 });
     const admitted = yield* authenticateRequest(request);
