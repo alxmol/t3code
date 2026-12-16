@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, ServerProvider } from "@t3tools/contracts";
 import { usageLimitContinuation } from "@t3tools/shared/usageLimits";
+import { useMessages } from "gt-react-native";
 
 import { useNowMinuteMs } from "../../lib/clock";
 import { scopedThreadKey } from "../../lib/scopedEntities";
@@ -16,6 +17,7 @@ export function useUsageLimitContinuation(input: {
 }) {
   const { thread, environmentId } = input;
   const now = useNowMinuteMs();
+  const m = useMessages();
   const selection =
     useComposerDraftSettings(scopedThreadKey(environmentId, thread.id)).modelSelection ??
     thread.modelSelection;
@@ -44,6 +46,7 @@ export function useUsageLimitContinuation(input: {
         selectThreadModel(
           { environmentId, threadId: thread.id },
           { instanceId: continuation.provider.instanceId, model: continuation.model },
+          m,
         ),
     }
   );

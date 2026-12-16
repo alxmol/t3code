@@ -4,8 +4,8 @@ import {
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import type {
-  AcpAdapterV2Flavor,
-  AcpAdapterV2SubagentUpdate,
+  AcpAdapterFlavor,
+  AcpAdapterSubagentUpdate,
 } from "@t3tools/provider-acp/server/adapter";
 import { acpPermissionDisposition } from "@t3tools/provider-acp/server/clientPolicy";
 import type { AcpToolCallState } from "@t3tools/provider-acp/server/runtimeModel";
@@ -39,7 +39,7 @@ const isDroidCompanion = Schema.is(Schema.Struct({ type: Schema.Literal("string"
 // Droid pairs each choice with an optional *_other field. The client already
 // offers custom answers, so hide the companion and restore it in the response.
 export const extractDroidElicitationForm: NonNullable<
-  AcpAdapterV2Flavor["extractElicitationForm"]
+  AcpAdapterFlavor["extractElicitationForm"]
 > = (request) => {
   if (request.mode !== "form" || !isDroidForm(request.requestedSchema)) return undefined;
   const { properties, required } = request.requestedSchema;
@@ -154,7 +154,7 @@ export const droidUsageLimits = (checkedAt: string): ServerProviderUsageLimits =
 });
 
 // Droid reports zero tokens before a session's first reply and after a command Claude Code answers itself.
-export const isDroidEmptyUsageUpdate: NonNullable<AcpAdapterV2Flavor["ignoreSessionUpdate"]> = (
+export const isDroidEmptyUsageUpdate: NonNullable<AcpAdapterFlavor["ignoreSessionUpdate"]> = (
   notification,
 ) => notification.update.sessionUpdate === "usage_update" && notification.update.used === 0;
 
@@ -162,7 +162,7 @@ export const isDroidPlanModeId = (modeId: string) => modeId === "spec";
 
 // Droid 1.7 leaves Spec mode through an ExitSpecMode permission request that carries the spec.
 export const droidSpecMarkdown: NonNullable<
-  AcpAdapterV2Flavor["proposedPlanFromPermissionRequest"]
+  AcpAdapterFlavor["proposedPlanFromPermissionRequest"]
 > = (request) => {
   const input = record(request.toolCall.rawInput);
   if (request.toolCall.kind !== "switch_mode" || typeof input?.plan !== "string") return undefined;
@@ -173,9 +173,10 @@ export const droidSpecMarkdown: NonNullable<
 };
 
 // A spec is the user's to approve. Plan mode keeps it as a plan to implement in a later turn.
-export const droidPermissionDisposition: NonNullable<
-  AcpAdapterV2Flavor["permissionDisposition"]
-> = (policy, request) =>
+export const droidPermissionDisposition: NonNullable<AcpAdapterFlavor["permissionDisposition"]> = (
+  policy,
+  request,
+) =>
   droidSpecMarkdown(request) === undefined
     ? acpPermissionDisposition(policy, request)
     : policy.interactionMode === "plan"
@@ -184,7 +185,7 @@ export const droidPermissionDisposition: NonNullable<
 
 // T3 answers with the first option of a kind, so each choice carries that option's own name:
 // Droid's "always" raises its autonomy level, which "Always allow this session" does not say.
-export const droidApprovalOptions: NonNullable<AcpAdapterV2Flavor["approvalOptions"]> = (request) =>
+export const droidApprovalOptions: NonNullable<AcpAdapterFlavor["approvalOptions"]> = (request) =>
   (
     [
       ["reject_once", "decline"],
@@ -199,7 +200,7 @@ export const droidApprovalOptions: NonNullable<AcpAdapterV2Flavor["approvalOptio
  * Droid moves a session to its overage model when Standard usage is used up, and back when it
  * resets. Its own app says so in a notice that never reaches ACP; the model option does.
  */
-export const droidOwnModelChangeNotice: NonNullable<AcpAdapterV2Flavor["ownModelChangeNotice"]> = ({
+export const droidOwnModelChangeNotice: NonNullable<AcpAdapterFlavor["ownModelChangeNotice"]> = ({
   from,
   to,
   restored,
@@ -218,7 +219,7 @@ export const droidOwnModelChangeNotice: NonNullable<AcpAdapterV2Flavor["ownModel
 
 // An approved spec moves Droid to another autonomy level while the thread still selects Spec.
 // Only Spec returns: a level Droid raised for an "always allow" answer is the user's own choice.
-export const droidLeftSpec: NonNullable<AcpAdapterV2Flavor["leftSelectedOption"]> = (
+export const droidLeftSpec: NonNullable<AcpAdapterFlavor["leftSelectedOption"]> = (
   configOptions,
   selection,
 ) =>
@@ -239,7 +240,7 @@ const decodeTaskInput = Schema.decodeUnknownOption(
 // Droid reports a Task's child session id but sends none of that session's updates.
 export function extractDroidSubagentUpdate(
   tool: AcpToolCallState,
-): AcpAdapterV2SubagentUpdate | undefined {
+): AcpAdapterSubagentUpdate | undefined {
   if (tool.data.name !== "Task") return undefined;
   const input = decodeTaskInput(tool.data.rawInput);
   if (Option.isNone(input)) return undefined;

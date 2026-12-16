@@ -6,7 +6,7 @@ import * as Schema from "effect/Schema";
 import type * as EffectAcpSchema from "effect-acp/compat";
 import type * as EffectAcpErrors from "effect-acp/errors";
 
-import type { AcpAdapterV2Flavor } from "@t3tools/provider-acp/server/adapter";
+import type { AcpAdapterFlavor } from "@t3tools/provider-acp/server/adapter";
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 
 import {
@@ -258,7 +258,7 @@ const commandName = (prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>) => {
 };
 
 /** The flavor's hook is given only the runtime; `withDroidCommands` answers this request on it. */
-export const droidCompactSession: NonNullable<AcpAdapterV2Flavor["compactSession"]> = {
+export const droidCompactSession: NonNullable<AcpAdapterFlavor["compactSession"]> = {
   supported: () => true,
   compact: (runtime, sessionId) =>
     runtime.request(DROID_COMPACT_REQUEST, { sessionId }).pipe(Effect.asVoid),

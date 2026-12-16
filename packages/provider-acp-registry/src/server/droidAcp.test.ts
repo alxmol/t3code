@@ -5,7 +5,7 @@ import {
   type AcpToolCallState,
 } from "@t3tools/provider-acp/server/runtimeModel";
 import { ProviderInstanceId } from "@t3tools/contracts";
-import { ProviderAdapterV2RuntimePolicy } from "@t3tools/provider-core/server/ProviderAdapter";
+import { ProviderAdapterRuntimePolicy } from "@t3tools/provider-core/server/ProviderAdapter";
 import { describe, expect, it } from "@effect/vitest";
 import type * as AcpSchema from "effect-acp/compat";
 import * as AcpErrors from "effect-acp/errors";
@@ -41,7 +41,7 @@ const text = (value: string) => [
 ];
 
 const policy = (interactionMode: "default" | "plan") =>
-  ProviderAdapterV2RuntimePolicy.make({
+  ProviderAdapterRuntimePolicy.make({
     runtimeMode: "full-access",
     interactionMode,
     cwd: "/repo",
