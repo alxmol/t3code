@@ -171,7 +171,8 @@ function usageLimitRecoveryBannerItem(
 function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: RecoveryProps) {
   const m = useMessages();
   const gt = useGT();
-  const [pending, setPending] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"resume" | "snooze" | null>(null);
+  const pending = pendingAction !== null;
 
   const scheduled =
     recovery?.runId === runId && recovery.resetAt === resetAt && recovery.autoResume;
@@ -192,7 +193,7 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
       deadlineStore(Date.parse(resetAt)).refresh();
       return;
     }
-    setPending(true);
+    setPendingAction(action);
     try {
       await onChange({
         runId,
@@ -209,12 +210,12 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
         description: thrownErrorMessage(cause, m) ?? m(msg("An error occurred.")),
       });
     }
-    setPending(false);
+    setPendingAction(null);
   }
   return (
     <>
       <InlineButton touchTarget="padded" disabled={pending} onClick={() => void toggle("resume")}>
-        {pending
+        {pendingAction === "resume"
           ? gt`Saving...`
           : scheduled
             ? gt`Cancel auto-resume`
@@ -227,7 +228,11 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
         disabled={pending || (!snoozed && resetPassed)}
         onClick={() => void toggle("snooze")}
       >
-        {pending ? gt`Saving...` : snoozed ? gt`Wake now` : gt`Snooze until reset`}
+        {pendingAction === "snooze"
+          ? gt`Saving...`
+          : snoozed
+            ? gt`Wake now`
+            : gt`Snooze until reset`}
       </InlineButton>
     </>
   );
