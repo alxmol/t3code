@@ -3266,6 +3266,39 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
+  // regression: a thread Codex loaded before T3's MCP session existed (an MCP app read after a
+  // restart) ran every later turn without T3's tools; Codex keeps a loaded thread's config.
+  it.effect("reloads a thread loaded without T3's MCP server before its next turn", () =>
+    Effect.gen(function* () {
+      const { thread, controller } = yield* openCodexHarness({ scenario: "late-t3-mcp" });
+      yield* (yield* McpProviderSessions.McpProviderSessions).set({
+        environmentId: EnvironmentId.make("test"),
+        threadId: thread.threadId,
+        providerSessionId: "late-session",
+        providerInstanceId: ProviderInstanceId.make("codex"),
+        endpoint: "http://127.0.0.1:43123/mcp",
+        authorizationHeader: "Bearer test",
+        browserToolsAvailable: true,
+      });
+      yield* thread.turn("work");
+      yield* thread.turn("more work");
+      const requests = controller.requests();
+      const methods = requests.map((request) => request.method);
+      const resume = methods.indexOf("thread/resume");
+      assert.isAtLeast(methods.indexOf("thread/unsubscribe"), 0);
+      assert.isAbove(resume, methods.indexOf("thread/unsubscribe"));
+      assert.isBelow(resume, methods.indexOf("turn/start"));
+      const resumeParams = requests[resume]?.params as
+        | { readonly config?: Record<string, unknown> }
+        | undefined;
+      assert.property(resumeParams?.config ?? {}, "mcp_servers.t3-code");
+      assert.lengthOf(
+        methods.filter((method) => method === "thread/resume"),
+        1,
+      );
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
   it.effect("reports a thread another Codex client is writing to as in use", () =>
     Effect.gen(function* () {
       const { thread, nativeThreadId } = yield* openCodexHarness({

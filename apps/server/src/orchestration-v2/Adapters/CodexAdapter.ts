@@ -8951,6 +8951,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               pinned !== undefined &&
               mcpServerNames !== undefined &&
               (pinned.backgroundCompaction !== asyncCompaction ||
+                // Loaded before T3's MCP session existed, as by an MCP app read after a restart.
+                (mcpSession !== undefined && !pinned.hasT3Mcp) ||
                 [...pinned.servers].some((name) => !mcpServerNames.all.includes(name)))
             ) {
               // Only a fresh load drops the removed server's override or changes async compaction.
