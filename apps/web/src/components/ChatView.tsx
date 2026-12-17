@@ -3126,6 +3126,19 @@ export default function ChatView(props: ChatViewProps) {
     return item ? [item] : [];
   });
   const limitedInstanceId = limitRecoveryRun === null ? null : serverRuntime?.providerInstanceId;
+  // A reset changes which account can take over; like draft fallbacks, no minute tick here.
+  const continuationResetDeadlines = (() => {
+    if (!limitedInstanceId) return EMPTY_DEADLINES;
+    const deadlines: number[] = [];
+    for (const provider of providerStatuses) {
+      for (const window of provider.usageLimits?.windows ?? []) {
+        const resetsAtMs = Date.parse(window.resetsAt ?? "");
+        if (Number.isFinite(resetsAtMs)) deadlines.push(resetsAtMs);
+      }
+    }
+    return deadlines;
+  })();
+  const continuationNowMs = useNowAfterDeadlines(continuationResetDeadlines);
   // Offered only while the composer still points at the limited account; picking another ends it.
   const limitContinuation =
     limitedInstanceId &&
@@ -3136,7 +3149,7 @@ export default function ChatView(props: ChatViewProps) {
           providers: providerStatuses,
           instanceId: limitedInstanceId,
           model: activeThreadShell.modelSelection.model,
-          now: Date.parse(`${nowMinute}:00Z`),
+          now: continuationNowMs,
           settings,
           projectId: activeThreadShell.projectId,
         })
