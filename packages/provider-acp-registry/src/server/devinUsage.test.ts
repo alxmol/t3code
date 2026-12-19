@@ -34,6 +34,11 @@ describe("Devin usage", () => {
       windows: [{ label: "Quota", usedPercent: 60, resetsIn: "5h 2m" }],
     });
     expect(parseDevinUsage("Devin CLI ❭ Ask Devin to build features")).toEqual({ windows: [] });
+    expect(
+      parseDevinUsage(
+        "Free plan, use /upgrade to access better models · 2% remaining (resets in 20h 48m)",
+      ).plan,
+    ).toBe("Free");
   });
 
   it("reports a window with the time it resets, and links to Devin's own usage page", () => {

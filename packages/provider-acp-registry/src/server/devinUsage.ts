@@ -52,7 +52,11 @@ export function devinScreenText(raw: string): string {
  * an account's quota: its ACP agent answers `/usage` with "Unknown command".
  */
 export function parseDevinUsage(screen: string): DevinUsage {
-  const status = /([A-Za-z][\w+-]*) · (\d{1,3})% remaining(?: \(resets in ([^)]+)\))?/.exec(screen);
+  // The free plan's line: "Free plan, use /upgrade to access better models · 2% remaining".
+  const status =
+    /([A-Za-z][\w+-]*)(?: plan,[^·\n]{0,80})? · (\d{1,3})% remaining(?: \(resets in ([^)]+)\))?/.exec(
+      screen,
+    );
   const windows = Array.from(
     screen.matchAll(
       /\b(Daily|Weekly|Monthly)\b[^A-Za-z0-9]{0,400}?(\d{1,3})% used(?:[^A-Za-z0-9]{0,20}resets in ((?:\d+[wdhm] ?)+))?/g,
