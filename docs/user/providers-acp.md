@@ -59,6 +59,10 @@ place, `/context` shows what fills the context window, `/cost` shows the tokens 
 used, and `/status` shows its model, settings and MCP servers. None of the last three uses the
 model. `/compact` waits until Droid's background work has finished.
 
+## Token usage
+
+T3 Code records per-turn token usage from any ACP agent that returns standard `PromptResponse.usage` counters (leaving turns as unavailable when an agent omits `usage`). Older agents that report cumulative session totals instead of per-turn counters can inflate recorded turn totals until fixed upstream.
+
 ## Checkpoints
 
 Checkpoint rollback restores workspace files as usual. Because ACP agents cannot rewind their own conversation, the next turn starts a fresh session with the kept conversation history.
