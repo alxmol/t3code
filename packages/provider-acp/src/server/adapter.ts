@@ -6925,6 +6925,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           context: ActiveAcpTurn,
           update: AcpPlanUpdate,
           sessionScoped: boolean,
+          // A plan handed over whole (Droid's spec, in its approval request) is not still being written.
+          settled = false,
         ) {
           yield* closeTextStreams(context);
           let plans = sessionScoped ? plansBySessionId.get(context.nativeThreadId) : context.plans;
@@ -7013,7 +7015,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   : `[Unsupported ACP plan content: ${update.contentType}]`;
             plan = {
               ...base,
-              status: "active",
+              status: settled ? "completed" : "active",
               kind: "proposed_plan",
               markdown,
             };
@@ -9152,9 +9154,19 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   const context = followsAgentWorkState
                     ? yield* Ref.get(activeTurn)
                     : yield* activeContext;
-                  const planMarkdown = flavor.proposedPlanFromPermissionRequest?.(params);
-                  if (planMarkdown !== undefined) {
-                    yield* captureProposedPlan({ planMarkdown });
+                  const planMarkdown = flavor.proposedPlanFromPermissionRequest?.(params)?.trim();
+                  const planTurn = yield* Ref.get(activeTurn);
+                  if (planMarkdown !== undefined && planMarkdown.length > 0 && planTurn !== null) {
+                    yield* emitPlan(
+                      planTurn,
+                      {
+                        nativePlanId: "permission-request",
+                        kind: "markdown",
+                        markdown: planMarkdown,
+                      },
+                      false,
+                      true,
+                    );
                   }
                   const disposition = dispositionFor(
                     context?.input.runtimePolicy ?? latestRuntimePolicy,
