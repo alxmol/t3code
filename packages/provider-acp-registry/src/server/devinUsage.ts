@@ -1,6 +1,9 @@
 import * as NodeOS from "node:os";
 
-import type { ServerProviderUsageLimits, ServerProviderUsageWindow } from "@t3tools/contracts";
+import type {
+  ServerProviderUsageLimits,
+  ServerProviderUsageWindow,
+} from "@t3tools/contracts/providerUsageLimits";
 import {
   makeUnavailableUsageLimits,
   makeUsageLimits,

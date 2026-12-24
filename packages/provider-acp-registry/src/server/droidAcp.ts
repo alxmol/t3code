@@ -1,8 +1,6 @@
-import {
-  type OrchestrationV2UserInputQuestion,
-  type ServerProviderUsageLimits,
-  TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+import { TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2UserInputQuestion } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
 import type {
   AcpAdapterFlavor,
   AcpAdapterSubagentUpdate,

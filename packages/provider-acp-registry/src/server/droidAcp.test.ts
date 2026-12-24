@@ -4,7 +4,7 @@ import {
   parseSessionUpdateEvent,
   type AcpToolCallState,
 } from "@t3tools/provider-acp/server/runtimeModel";
-import { ProviderInstanceId } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { ProviderAdapterRuntimePolicy } from "@t3tools/provider-core/server/ProviderAdapter";
 import { describe, expect, it } from "@effect/vitest";
 import type * as AcpSchema from "effect-acp/compat";
