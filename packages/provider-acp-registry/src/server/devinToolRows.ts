@@ -49,6 +49,7 @@ export function makeDevinToolRows() {
   const reportedAgents = new Map<string, true>();
   const callOfAgent = new Map<string, string>();
   const endedAsSubagent = new Map<string, true>();
+  const resumeCalls = new Map<string, true>();
 
   const claimSubagentCall = (started: Record<string, unknown>): void => {
     if (typeof started.agentId !== "string" || reportedAgents.has(started.agentId)) return;
@@ -117,6 +118,15 @@ export function makeDevinToolRows() {
       const toolName = meta?.["cognition.ai/inferenceToolName"];
       const ended = update.status === "completed" || update.status === "failed";
       if (toolName === "run_subagent") {
+        // Its agent already has a card, which keeps the first run's result: the resume is a row.
+        const resumed = record(update.rawInput)?.resume;
+        if (typeof resumed === "string" && reportedAgents.has(resumed)) {
+          remember(resumeCalls, toolCallId, true);
+        }
+        if (resumeCalls.has(toolCallId)) {
+          if (ended) resumeCalls.delete(toolCallId);
+          return [titled];
+        }
         if (shownAsSubagent.has(toolCallId)) {
           if (ended) shownAsSubagent.delete(toolCallId);
           // The sub-agent that reported its own end already shows the failure.

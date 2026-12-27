@@ -176,4 +176,42 @@ describe("makeDevinToolRows", () => {
     const shown = [call, callRunning, started, failed, callEnded("failed")].flatMap(rows.project);
     expect(shown).toEqual([started, failed]);
   });
+
+  // Recorded from Devin 3000.18: a resumed run is reported under the same agent id.
+  it("shows a resumed sub-agent as its own row while it runs", () => {
+    const rows = makeDevinToolRows();
+    const title = "Resumed subagent Read NOTES.md marker";
+    const resume = (fields: Partial<AcpSchema.ToolCallUpdate>) =>
+      notify({
+        sessionUpdate: "tool_call_update",
+        toolCallId: "call_resume",
+        _meta: runSubagent,
+        ...fields,
+      });
+    const agentId = "5f11cc17";
+    const startedWith = (task: string) =>
+      notify({
+        sessionUpdate: "tool_call_update",
+        toolCallId: agentId,
+        status: "in_progress",
+        _meta: { "cognition.ai/subagent_started": { agentId, task } },
+      });
+    rows.project(startedWith("Read NOTES.md"));
+    const resumeCall = notify({
+      sessionUpdate: "tool_call",
+      toolCallId: "call_resume",
+      title,
+      rawInput: { resume: agentId, task: "Say the marker once more." },
+      _meta: runSubagent,
+    });
+    const running = resume({ status: "in_progress" });
+    const restarted = startedWith("Say the marker once more.");
+    const ended = resume({ status: "completed", content: text("FALCON-58") });
+    expect(rows.project(resumeCall)).toEqual([resumeCall]);
+    expect([running, restarted, ended].flatMap(rows.project)).toEqual([
+      titled(running, title),
+      restarted,
+      titled(ended, title),
+    ]);
+  });
 });
