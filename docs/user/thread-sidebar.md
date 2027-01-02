@@ -14,7 +14,7 @@ Pick **No project** (`mod+alt+n` on web or desktop). **Turn into project** keeps
 
 ## Move or repair a thread
 
-Choose **Move to project…** on an idle thread. The conversation and link follow you. Files stay behind. [Moving between machines](./remote-access.md#continue-a-thread-on-another-machine) can transfer files too.
+Choose **Move to project…** on an idle thread. The conversation, its side chats and [subagents](./subagents.md), and its link follow you. Files stay behind. A side chat or subagent that is still working, or a subagent with its own worktree, blocks the move. [Moving between machines](./remote-access.md#continue-a-thread-on-another-machine) can transfer files too.
 
 For a missing workspace, restore it and choose **Check again**, **Choose folder** for a worktree, or **Continue without project** for an empty folder. **Change project folder** affects every thread using that project folder.
 
@@ -45,7 +45,7 @@ Change the rules in **Settings → Threads** or choose the thread title → **Au
 
 ## Resume after a usage limit
 
-Choose **Resume** in an empty composer after reset. If the provider gives a reset time, choose **Resume at reset** or **Snooze until reset**. Set defaults in **Settings → Threads**. Choose **Cancel auto-resume** to stop retries.
+Choose **Resume** in an empty composer after reset. If the provider gives a reset time, choose **Resume at reset** or **Snooze until reset**. Set defaults in **Settings → Threads**. A thread set to resume continues early once its usage readings show the used-up limit clearing. Choose **Cancel auto-resume** to stop retries.
 
 When another signed-in account of the same provider still has quota, the limit notice also offers **Continue on** that account. This only selects the account for the thread; your next message runs there, with the conversation handed over. T3 Code never changes accounts on its own.
 
